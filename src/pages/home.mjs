@@ -5,7 +5,7 @@ import {footer, header, head} from "./site-shell.mjs";
 
 export default function Home({study=false}={}){ return `<!doctype html>
 <html lang="en">
-${head({title:study?"Earth descent study — Azivor":"Azivor — What do you want to create?",description:study?"Developer visual reference for Azivor’s scroll-driven Earth scene, with viewing instructions and a link to its build case study.":"AI has changed what one person can create. Discover what’s possible, then find the tools and workflows to make your idea real.",path:study?"/scene-test/":"/",noindex:study})}
+${head({title:study?"Earth descent study — Azivor":"Azivor — What do you want to create?",description:study?"Developer visual reference for Azivor’s scroll-driven Earth scene, with viewing instructions and a link to its build case study.":"Explore what you can create with AI through a working build, the choices behind it, and a practical revision exercise.",path:study?"/scene-test/":"/",noindex:study})}
 <body${study?' class="descent-study"':''}>
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="page" id="top">
@@ -18,7 +18,7 @@ ${header("/")}
 <div class="scene-vignette" aria-hidden="true"></div>
 <div class="hero-content">
 ${study?'<p class="study-label">Developer visual reference · Earth descent study</p>':''}
-<h1 id="hero-title" aria-label="You can be a designer, a developer, a filmmaker, a writer, a researcher, a animator, a builder, or a creator."><span class="ui-sr-only">You can be a designer, developer, filmmaker, writer, researcher, animator, builder, creator.</span><span class="hero-prefix" aria-hidden="true">You can be a</span><span class="hero-roles" aria-hidden="true">${["designer","developer","filmmaker","writer","researcher","animator","builder","creator"].map((role,index)=>`<span class="hero-role${index===0?' is-current':''}">${`<span class="role-label">${role}<span class="role-symbol">${roleIcon(role)}</span></span>`}</span>`).join('')}</span></h1>
+<h1 id="hero-title" aria-label="You can be a designer, a developer, a filmmaker, a writer, a researcher, an animator, a builder, or a creator."><span class="ui-sr-only">You can be a designer, developer, filmmaker, writer, researcher, animator, builder, creator.</span><span class="hero-prefix" aria-hidden="true">You can be a</span><span class="hero-roles" aria-hidden="true">${["designer","developer","filmmaker","writer","researcher","animator","builder","creator"].map((role,index)=>`<span class="hero-role${index===0?' is-current':''}">${`<span class="role-label">${role}<span class="role-symbol">${roleIcon(role)}</span></span>`}</span>`).join('')}</span></h1>
 <p class="intro">AI expands what you can create.<br>Azivor helps you make it real.</p>
 <div class="hero-actions">${Button({label:"Explore what you can create",href:"#first-content",variant:"primary",className:"descent-link",icon:"down"}).replace("Explore what you can create", '<span class="descent-label-full">Explore what you can create</span><span class="descent-label-short">Explore</span>')}</div>
 </div>
