@@ -1,0 +1,36 @@
+@font-face{font-family:"Azivor Mono";src:url('/fonts/dejavu-sans-mono.woff2') format('woff2');font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{background:#09090a;color-scheme:dark;-webkit-text-size-adjust:100%}
+body{font-family:Arial,Helvetica,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+ol{padding:0;list-style:none}
+:focus-visible{outline:2px solid #fff;outline-offset:4px}
+[hidden]{display:none!important}
+.tech{font:400 .75rem/1.5 Menlo,"Azivor Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+
+.hero{position:relative;isolation:isolate;overflow:clip;min-height:100svh;padding:0 7%}
+.gradient{position:absolute;inset:0;z-index:-1;background:url('/gradients/horizon.webp') center/cover}
+.gradient canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .6s}
+.gradient canvas.is-live{opacity:1}
+
+.type{display:flex;align-items:center;min-height:86svh}
+.mark{width:40px;height:auto;margin-right:clamp(2rem,5vw,5rem)}
+h1{font-size:clamp(2.5rem,4.4vw,4.5rem);line-height:1;letter-spacing:-.02em;text-transform:uppercase}
+nav{margin-left:clamp(2.5rem,7.5vw,8rem)}
+nav a{display:grid;grid-template-columns:2.6rem 8rem auto;align-items:center;min-height:36px;opacity:.86;transition:opacity .25s}
+nav strong{font-size:.9375rem;letter-spacing:.03em;text-transform:uppercase}
+nav a.is-lit,nav a:hover,nav a:focus-visible{opacity:1}
+nav a:hover strong{text-decoration:underline;text-underline-offset:4px}
+
+.loop{position:absolute;right:calc(7% - 12px);bottom:24px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;background:rgb(9 9 10/.5);color:#fff;cursor:pointer}
+.loop i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.loop.is-paused i{border-radius:0}
+.loop-time{font-variant-numeric:tabular-nums}
+
+@media(max-width:760px){
+ .type{flex-direction:column;align-items:flex-start;justify-content:center;min-height:72svh}
+ .mark{margin:0 0 1.25rem}
+ nav{margin:1.25rem 0 0}
+ nav a{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
