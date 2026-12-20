@@ -20,3 +20,9 @@ test('addresses from the previous site forward home',()=>{
  for(const route of ['about','explore','builds','builds/earth-descent','scene-test','components'])
   assert.ok(readFileSync(`dist/${route}/index.html`,'utf8').includes('content="0; url=/"'),route);
 });
+test('every background design exists',()=>{
+ const structures=readFileSync('src/gradient-structures.js','utf8');
+ const names=[...readFileSync('src/gradient.js','utf8').matchAll(/\{name:'(\w+)'/g)].map(match=>match[1]);
+ assert.ok(names.length>1);
+ for(const name of names)assert.ok(structures.includes(`['${name}',`),name);
+});

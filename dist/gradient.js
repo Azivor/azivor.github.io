@@ -309,107 +309,109 @@ void main(){
 `;
 
 
-// One live gradient per canvas[data-gradient]. The still behind each canvas covers
-// missing WebGL, a lost context, and the moment before the first frame.
-const LOOP=12,STILL_TIME=6.6,FRAME=1000/30,MAX_PIXELS=1500000;
+// The background: one canvas that plays each design in turn and fades between them.
+// The Horizon still behind it covers missing WebGL and the moment before the first frame.
+// shade: how strongly the text side is darkened. shift: moves a design right on wide screens.
+const SCENES=[
+ {name:'horizon',palette:'Cobalt',shade:.38},
+ {name:'satin',shade:.75},
+ {name:'aurora',shade:.6},
+ {name:'flute',shade:.85},
+ {name:'mercury',shade:1},
+ {name:'ribbon',shade:.9,shift:.2},
+ {name:'caustic',shade:.85}];
+const LOOP=12,HOLD=9,FADE=2,STILL_TIME=6.6,FRAME=1000/30,MAX_PIXELS=1500000;
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-let paused=false;
-try{paused=localStorage.getItem('azivor-motion')==='paused'}catch{/* Storage can be blocked. */}
-// Framing, as a fraction of the canvas: keeps a structure clear of the headline on wide screens.
-const SHIFT={ribbon:.2};
-const scenes=[];
+const canvas=document.querySelector('.gradient canvas'),shade=document.querySelector('.shade'),rows=[...document.querySelectorAll('[data-rows] a')];
+let gl,ready=false,current=0,clock=0,time=STILL_TIME,last=0,frame=0;
 
-function createScene(canvas){
- const index=STR.findIndex(row=>row[0]===canvas.dataset.gradient);
- if(index<0)return null;
- const palette=canvas.dataset.palette||STR[index][2],colors=LAB[palette],hero=canvas.closest('.hero');
- const scene={visible:true,time:STILL_TIME,last:0,ready:false};
- const time=hero?.querySelector('.loop-time'),rows=[...(hero?.querySelectorAll('[data-rows] a')||[])];
- let gl,uniforms;
- function setup(){
-  gl=canvas.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
-  if(!gl)return false;
-  const compile=(type,source)=>{const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);return shader};
-  const program=gl.createProgram();
-  gl.attachShader(program,compile(gl.VERTEX_SHADER,VS));
-  // A constant structure lets the driver drop the other nineteen branches.
-  gl.attachShader(program,compile(gl.FRAGMENT_SHADER,FS.replace('uniform int S;',`const int S=${index};uniform float shift;`).replace('vec2 p=(uv-.5)*2.;','vec2 p=(uv-.5-vec2(shift,0.))*2.;')));
-  gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){if(!gl.isContextLost())console.warn('Gradient:',gl.getProgramInfoLog(program));return false}
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  const corner=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(corner);gl.vertexAttribPointer(corner,2,gl.FLOAT,false,0,0);
-  const at=name=>gl.getUniformLocation(program,name);
-  uniforms={size:at('R'),time:at('T'),shift:at('shift')};
-  gl.uniform1f(at('signature'),palette===STR[index][2]?1:0);gl.uniform1f(at('SEED'),(4821%997)*.0137);gl.uniform1f(at('W'),0);
-  gl.uniform1f(at('G'),canvas.dataset.grain===undefined?.095:Number(canvas.dataset.grain));
-  ['L0','L1','L2','L3','L4','AC','AD'].forEach((name,i)=>gl.uniform3fv(at(name),colors[i]));
-  const points=new Float32Array(56),drift=new Float32Array(24),tuned=GP[index];
-  if(tuned){points.set(tuned.P);drift.set(tuned.V)}
-  gl.uniform4fv(at('P4'),points);gl.uniform4fv(at('V4'),drift);
-  return true;
- }
- scene.draw=()=>{
-  if(!scene.ready||!canvas.clientWidth)return;
-  const area=canvas.clientWidth*canvas.clientHeight;
-  const scale=Math.min(window.devicePixelRatio||1,2,Math.sqrt(MAX_PIXELS/area));
-  const width=Math.max(1,Math.round(canvas.clientWidth*scale)),height=Math.max(1,Math.round(canvas.clientHeight*scale));
-  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height)}
-  gl.uniform2f(uniforms.size,width,height);gl.uniform1f(uniforms.time,scene.time);
-  gl.uniform1f(uniforms.shift,width>height?SHIFT[canvas.dataset.gradient]||0:0);
-  gl.drawArrays(gl.TRIANGLES,0,3);
-  canvas.classList.add('is-live');
-  if(!hero)return;
-  hero.style.setProperty('--loop',(scene.time/LOOP).toFixed(4));
-  if(time)time.textContent='00:'+scene.time.toFixed(2).padStart(5,'0');
-  const lit=Math.floor(scene.time/LOOP*rows.length);
-  rows.forEach((row,i)=>row.classList.toggle('is-lit',i===lit));
- };
- canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();scene.ready=false;canvas.classList.remove('is-live')});
- canvas.addEventListener('webglcontextrestored',()=>{scene.ready=setup();scene.draw();wake()});
- scene.ready=setup();
- return scene;
+function start(){
+ gl=canvas.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'});
+ if(!gl)return false;
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+ gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);
+ for(const scene of SCENES)scene.program=scene.uniforms=null;
+ return prepare(SCENES[0])&&finish(SCENES[0]);
 }
-
-const moving=()=>!paused&&!reduceMotion.matches&&!document.hidden;
-let frame=0;
+// Compiling starts well before a design is needed, so the fade doesn't stutter.
+function prepare(scene){
+ if(scene.program)return true;
+ scene.index=STR.findIndex(row=>row[0]===scene.name);
+ const compile=(type,source)=>{const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);return shader};
+ const program=scene.program=gl.createProgram();
+ gl.attachShader(program,compile(gl.VERTEX_SHADER,VS));
+ // A constant structure lets the driver drop the other nineteen branches.
+ gl.attachShader(program,compile(gl.FRAGMENT_SHADER,FS.replace('uniform int S;',`const int S=${scene.index};uniform float shift;`).replace('vec2 p=(uv-.5)*2.;','vec2 p=(uv-.5-vec2(shift,0.))*2.;')));
+ gl.bindAttribLocation(program,0,'a');
+ gl.linkProgram(program);
+ return true;
+}
+function finish(scene){
+ if(scene.uniforms)return true;
+ const {program,index}=scene;
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))return false;
+ gl.useProgram(program);
+ const at=name=>gl.getUniformLocation(program,name),own=STR[index][2],palette=scene.palette||own;
+ gl.uniform1f(at('signature'),palette===own?1:0);gl.uniform1f(at('SEED'),(4821%997)*.0137);gl.uniform1f(at('W'),0);gl.uniform1f(at('G'),.095);
+ ['L0','L1','L2','L3','L4','AC','AD'].forEach((name,i)=>gl.uniform3fv(at(name),LAB[palette][i]));
+ const points=new Float32Array(56),drift=new Float32Array(24),tuned=GP[index];
+ if(tuned){points.set(tuned.P);drift.set(tuned.V)}
+ gl.uniform4fv(at('P4'),points);gl.uniform4fv(at('V4'),drift);
+ scene.uniforms={size:at('R'),time:at('T'),shift:at('shift')};
+ return true;
+}
+function paint(scene,opacity){
+ const {width,height}=canvas;
+ gl.useProgram(scene.program);
+ gl.uniform2f(scene.uniforms.size,width,height);gl.uniform1f(scene.uniforms.time,time);
+ gl.uniform1f(scene.uniforms.shift,width>height?scene.shift||0:0);
+ if(opacity<1){gl.enable(gl.BLEND);gl.blendColor(0,0,0,opacity)}else gl.disable(gl.BLEND);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+}
+function draw(){
+ if(!ready||!canvas.clientWidth)return;
+ const scale=Math.min(window.devicePixelRatio||1,2,Math.sqrt(MAX_PIXELS/(canvas.clientWidth*canvas.clientHeight)));
+ const width=Math.max(1,Math.round(canvas.clientWidth*scale)),height=Math.max(1,Math.round(canvas.clientHeight*scale));
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height)}
+ const scene=SCENES[current],next=SCENES[(current+1)%SCENES.length];
+ let mix=Math.max(0,(clock-HOLD)/FADE);
+ mix=mix*mix*(3-2*mix);
+ paint(scene,1);
+ if(mix>0)paint(next,mix);
+ shade.style.opacity=scene.shade+(next.shade-scene.shade)*mix;
+ canvas.classList.add('is-live');
+ const lit=Math.floor(time/LOOP*rows.length);
+ rows.forEach((row,i)=>row.classList.toggle('is-lit',i===lit));
+}
+function advance(seconds){
+ time=(time+seconds)%LOOP;clock+=seconds;
+ const following=(current+1)%SCENES.length;
+ if(clock>1)prepare(SCENES[following]);
+ // A design that can't be drawn is dropped, and the current one stays up.
+ if(clock>HOLD&&!finish(SCENES[following])){SCENES.splice(following,1);if(following<current)current--;clock=0}
+ if(clock>=HOLD+FADE){current=(current+1)%SCENES.length;clock=0}
+}
+const moving=()=>ready&&!reduceMotion.matches&&!document.hidden;
 function tick(now){
  frame=0;
  if(!moving())return;
- let active=false;
- for(const scene of scenes){
-  if(!scene.visible||!scene.ready)continue;
-  active=true;
-  const elapsed=now-scene.last;
-  if(elapsed<FRAME-2)continue;
-  scene.time=(scene.time+Math.min(100,elapsed)/1000)%LOOP;scene.last=now;
-  scene.draw();
- }
- if(active)wake();
-}
-function wake(){if(!frame&&moving())frame=requestAnimationFrame(tick)}
-
-const switches=[...document.querySelectorAll('.loop')];
-function showMotion(){
- const still=paused||reduceMotion.matches;
- for(const button of switches){button.hidden=reduceMotion.matches||!scenes.length;button.setAttribute('aria-label',still?'Play background':'Pause background');button.classList.toggle('is-paused',still)}
- if(reduceMotion.matches)for(const scene of scenes){scene.time=STILL_TIME;scene.draw()}
+ const elapsed=now-last;
+ if(elapsed>=FRAME-2){advance(Math.min(100,elapsed)/1000);last=now;draw()}
  wake();
 }
-for(const button of switches)button.addEventListener('click',()=>{
- paused=!paused;
- try{localStorage.setItem('azivor-motion',paused?'paused':'playing')}catch{/* The choice still applies to this page. */}
- showMotion();
-});
-for(const canvas of document.querySelectorAll('canvas[data-gradient]')){
- const scene=createScene(canvas);
- if(!scene?.ready)continue;
- scenes.push(scene);scene.draw();
- new IntersectionObserver(([entry])=>{scene.visible=entry.isIntersecting;wake()}).observe(canvas);
- new ResizeObserver(()=>scene.draw()).observe(canvas);
+function wake(){if(!frame&&moving())frame=requestAnimationFrame(tick)}
+function settle(){
+ // Reduced motion keeps one still frame of the first design.
+ if(reduceMotion.matches){current=0;clock=0;time=STILL_TIME;draw()}
+ wake();
 }
-reduceMotion.addEventListener('change',showMotion);
+canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();ready=false;canvas.classList.remove('is-live');shade.style.opacity=0});
+canvas.addEventListener('webglcontextrestored',()=>{ready=start();current=0;clock=0;draw();wake()});
+ready=start();
+draw();settle();
+new ResizeObserver(draw).observe(canvas);
+reduceMotion.addEventListener('change',settle);
 document.addEventListener('visibilitychange',wake);
-showMotion();
 })();

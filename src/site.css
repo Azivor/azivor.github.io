@@ -12,6 +12,7 @@ ol{padding:0;list-style:none}
 .gradient{position:absolute;inset:0;z-index:-1;background:url('/gradients/horizon.webp') center/cover}
 .gradient canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .6s}
 .gradient canvas.is-live{opacity:1}
+.shade{position:absolute;inset:0;opacity:0;background:linear-gradient(90deg,rgb(9 9 10/.86) 0,rgb(9 9 10/.76) 54%,transparent 80%)}
 
 .type{display:flex;align-items:center;min-height:86svh}
 .mark{width:40px;height:auto;margin-right:clamp(2rem,5vw,5rem)}
@@ -22,12 +23,8 @@ nav strong{font-size:.9375rem;letter-spacing:.03em;text-transform:uppercase}
 nav a.is-lit,nav a:hover,nav a:focus-visible{opacity:1}
 nav a:hover strong{text-decoration:underline;text-underline-offset:4px}
 
-.loop{position:absolute;right:calc(7% - 12px);bottom:24px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;background:rgb(9 9 10/.5);color:#fff;cursor:pointer}
-.loop i{width:7px;height:7px;border-radius:50%;background:currentColor}
-.loop.is-paused i{border-radius:0}
-.loop-time{font-variant-numeric:tabular-nums}
-
 @media(max-width:760px){
+ .shade{background:linear-gradient(180deg,rgb(9 9 10/.8) 0,rgb(9 9 10/.8) 55%,transparent 88%)}
  .type{flex-direction:column;align-items:flex-start;justify-content:center;min-height:72svh}
  .mark{margin:0 0 1.25rem}
  nav{margin:1.25rem 0 0}
