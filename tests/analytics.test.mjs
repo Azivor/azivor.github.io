@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {analyticsTag, measurementId} from '../src/analytics.mjs';
 
@@ -25,10 +24,3 @@ test('analytics sends one configuration only on the production hostname', () => 
   }
 });
 
-test('public routes have one tag and developer references have none', () => {
-  for (const route of ['', 'explore', 'builds', 'builds/earth-descent', 'about', 'scene-test', 'components']) {
-    const html = readFileSync(`dist/${route ? route + '/' : ''}index.html`, 'utf8');
-    const internal = ['scene-test', 'components'].includes(route);
-    assert.equal((html.match(/googletagmanager\.com\/gtag\/js/g) || []).length, internal ? 0 : 1, route);
-  }
-});

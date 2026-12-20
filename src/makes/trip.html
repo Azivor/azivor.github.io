@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trip: who owes who</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --sign:#ffc400; --sign-ink:#15171a; --sign-line:rgba(21,23,26,.28);
+  --ground:#e9ecef; --field:#fff; --ink:#15171a; --soft:#50565e; --line:#c3c9d0; --edge:#7b838d;
+  --on:#15171a; --on-ink:#fff; --bad:#b3261e;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ground:#17191c; --field:#24282d; --ink:#f1f3f5; --soft:#a9b0b8; --line:#393f46; --edge:#767e88;
+  --on:#ffc400; --on-ink:#15171a; --bad:#ff9a90;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--ground);color:var(--ink);font:400 1rem/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+h1,h2,p,ul,fieldset{margin:0;padding:0;border:0}
+ul{list-style:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+
+.page{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.side,.work{display:contents}
+.sign{order:1}.names{order:2}.add{order:3}.list{order:4}.totals{order:5}.foot{order:6}
+section,.foot{padding:20px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+h2{font-size:1rem;font-weight:700;margin-bottom:8px}
+
+.sign{background:var(--sign);color:var(--sign-ink);padding-top:max(16px,env(safe-area-inset-top));padding-bottom:16px}
+.sign :focus-visible{outline-color:var(--sign-ink)}
+.sign h1{font-size:1.375rem;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.sign .hint{margin-top:4px}
+.pays{margin-top:12px}
+.pays li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:2px solid var(--sign-line);font-size:1.1875rem;font-weight:700;line-height:1.2}
+.route{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;overflow-wrap:anywhere}
+.route span{min-width:0}
+.arrow{flex:none;width:26px;height:26px;background:var(--sign-ink);border-radius:3px;padding:4px}
+.arrow path{fill:none;stroke:var(--sign);stroke-width:3}
+.amt{font-variant-numeric:tabular-nums;white-space:nowrap}
+#copy{margin-top:8px;min-height:44px;padding:0 16px;border:2px solid var(--sign-ink);border-radius:4px;background:none;font-weight:700}
+#copyText{display:block;width:100%;margin-top:10px;padding:8px;border:2px solid var(--sign-ink);border-radius:4px;background:#fff;color:#15171a}
+
+.four{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.in{width:100%;min-width:0;min-height:46px;padding:0 12px;background:var(--field);border:1px solid var(--edge);border-radius:4px}
+.in::placeholder{color:var(--soft);opacity:1}
+.in[aria-invalid=true]{border:2px solid var(--bad)}
+.lab{display:block;font-size:.875rem;color:var(--soft);margin-bottom:4px;padding:0}
+form{display:grid;gap:14px}
+.money{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px}
+.cash{display:flex}
+.cash select{flex:none;width:52px;min-height:46px;padding:0 0 0 10px;background:var(--field);border:1px solid var(--edge);border-right:0;border-radius:4px 0 0 4px}
+.cash .in{border-radius:0 4px 4px 0}
+.pick{position:relative;display:block}
+.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:44px;padding:4px 12px;border:1px solid var(--edge);border-radius:4px;background:var(--field);line-height:1.15;overflow-wrap:anywhere}
+.pick input:checked+span{font-weight:700}
+.pick [type=radio]:checked+span{background:var(--on);border-color:var(--on);color:var(--on-ink)}
+.pick [type=checkbox]+span::before{content:"";flex:none;width:18px;height:18px;margin-right:9px;border:2px solid var(--edge);border-radius:3px}
+.pick [type=checkbox]:checked+span::before{border-color:var(--on);background:var(--on)}
+.pick [type=checkbox]:checked+span::after{content:"";position:absolute;left:19px;top:50%;width:6px;height:11px;margin-top:-7px;border:solid var(--on-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.pick input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.err{color:var(--bad);font-weight:700;font-size:.9375rem}
+.go{display:flex;gap:8px}
+.go button{min-height:50px;border-radius:4px;font-weight:700;padding:0 18px}
+#save{flex:1;border:0;background:var(--on);color:var(--on-ink)}
+#cancel{background:none;border:1px solid var(--edge)}
+
+.head{display:flex;justify-content:space-between;align-items:baseline}
+.link{background:none;border:0;padding:10px 0;margin:-10px 0;text-decoration:underline;text-underline-offset:3px}
+.rows li{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.rows li.editing{background:var(--field)}
+.rows .edit{flex:1;min-width:0;display:flex;gap:12px;justify-content:space-between;align-items:center;text-align:left;background:none;border:0;padding:9px 0;min-height:56px}
+.rows .what{min-width:0;overflow-wrap:anywhere}
+.rows b{display:block}
+.rows small{font-size:.875rem;color:var(--soft);display:block}
+.rows .amt{font-weight:700}
+.x{flex:none;width:44px;margin-right:-12px;background:none;border:0;color:var(--soft)}
+.x svg{width:14px;height:14px;stroke:currentColor;stroke-width:2;display:block;margin:auto}
+.none{color:var(--soft)}
+.undo{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 0 7px 8px;border-top:1px solid var(--line);font-weight:400;vertical-align:top}
+thead th{border:0;padding-top:0;font-size:.875rem;color:var(--soft)}
+th:first-child{text-align:left;padding-left:0;overflow-wrap:anywhere}
+td:last-child{font-weight:700}
+.foot{font-size:.875rem;color:var(--soft);padding-bottom:max(20px,env(safe-area-inset-bottom))}
+
+@media (min-width:720px){
+  .page{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100vh;height:100dvh}
+  .work,.side{display:block;position:relative;overflow:auto;min-height:0}
+  .work{padding:8px 12px 0}
+  .side{display:flex;flex-direction:column;background:var(--sign);color:var(--sign-ink)}
+  .sign{padding:28px 28px 20px;flex:1 0 auto}
+  .sign h1{font-size:2rem}
+  .pays li{font-size:1.5rem;padding:13px 0}
+  .arrow{width:32px;height:32px}
+  .totals{padding:0 28px 24px;--line:var(--sign-line);--soft:var(--sign-ink)}
+}
+@media (min-width:720px) and (min-height:600px){.names .four{grid-template-columns:repeat(4,minmax(0,1fr))}#payer{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="page">
+  <main class="work">
+    <section class="names" aria-labelledby="hn"><h2 id="hn">Who went</h2><div class="four" id="names"></div></section>
+    <section class="add" aria-labelledby="ha">
+      <h2 id="ha">Add a cost</h2>
+      <form id="form" novalidate autocomplete="off">
+        <fieldset class="pickers"><legend class="lab">Who paid</legend><div class="four" id="payer"></div></fieldset>
+        <div class="money">
+          <div><label class="lab" for="amount">How much</label>
+            <div class="cash"><select id="cur" aria-label="Currency"><option>$</option><option>€</option><option>£</option></select><input class="in" id="amount" inputmode="decimal" placeholder="0.00" aria-describedby="err"></div></div>
+          <div><label class="lab" for="what">What for</label><input class="in" id="what" maxlength="60" placeholder="Dinner, gas…"></div>
+        </div>
+        <fieldset class="pickers"><legend class="lab">Split equally between</legend><div class="four" id="split"></div></fieldset>
+        <p class="err" id="err" role="alert" hidden></p>
+        <div class="go"><button id="save" type="submit">Add cost</button><button id="cancel" type="button" hidden>Cancel</button></div>
+      </form>
+    </section>
+    <section class="list" aria-labelledby="hl">
+      <div class="head"><h2 id="hl">Costs</h2><button class="link" id="clear" type="button">Clear all</button></div>
+      <div role="status"><div class="undo" id="undo" hidden><span id="undoMsg"></span><button class="link" id="undoBtn" type="button">Undo</button></div></div>
+      <ul class="rows" id="rows"></ul><p class="none" id="none">Nothing added yet.</p>
+    </section>
+    <p class="foot" id="foot"></p>
+  </main>
+  <aside class="side" aria-label="Result">
+    <section class="sign">
+      <div aria-live="polite"><h1 id="title"></h1><p class="hint" id="hint"></p><ul class="pays" id="pays"></ul></div>
+      <button id="copy" type="button">Copy for the group chat</button>
+      <textarea id="copyText" rows="5" readonly aria-label="Payments to copy" hidden></textarea>
+    </section>
+    <section class="totals" id="totals" aria-labelledby="ht"><h2 id="ht">How it adds up</h2>
+      <table><thead><tr><th scope="col">Person</th><th scope="col">Paid</th><th scope="col">Share</th><th scope="col">Balance</th></tr></thead><tbody id="tbody"></tbody></table>
+    </section>
+  </aside>
+</div>
+<script>
+/*MATH*/
+// Balances are whole numbers of 1/12 cent, so splitting by 1, 2, 3 or 4 is exact.
+const N = 4, UNIT = 12;
+function parseAmount(text){
+  let s = text.replace(/[\s$€£]|[.,]$/g, '');
+  const dec = s.match(/^(.*)[.,](\d{1,2})$/);
+  let whole = dec ? dec[1] : s, cents = dec ? dec[2].padEnd(2, '0') : '00';
+  if (/^\d{1,3}(,\d{3})+$/.test(whole) || (dec && /^\d{1,3}(\.\d{3})+$/.test(whole))) whole = whole.replace(/[.,]/g, '');
+  if (whole === '' && dec) whole = '0';
+  if (!/^\d{1,8}$/.test(whole)) return null;
+  return +whole * 100 + +cents || null;
+}
+// Split people into as many groups as possible that each sum to zero.
+// A group of k people then needs k-1 payments, which gives the fewest overall.
+function zeroGroups(net){
+  const ids = net.map((_, i) => i).filter(i => net[i]), full = (1 << ids.length) - 1;
+  const sum = m => ids.reduce((t, id, b) => t + (m >> b & 1 ? net[id] : 0), 0);
+  const best = {0: []};
+  for (let m = 1; m <= full; m++){
+    if (sum(m)) continue;
+    best[m] = [m];
+    for (let s = (m - 1) & m; s; s = (s - 1) & m)
+      if (best[s] && best[m ^ s] && best[s].length + best[m ^ s].length > best[m].length) best[m] = best[s].concat(best[m ^ s]);
+  }
+  return best[full].map(m => ids.filter((_, b) => m >> b & 1));
+}
+function settle(costs){
+  const paid = Array(N).fill(0), exact = Array(N).fill(0);
+  for (const c of costs){
+    paid[c.by] += c.cents; exact[c.by] += c.cents * UNIT;
+    for (const p of c.split) exact[p] -= c.cents * UNIT / c.split.length;
+  }
+  const net = Array(N).fill(0);
+  for (const g of zeroGroups(exact)){
+    for (const i of g) net[i] = Math.floor(exact[i] / UNIT);
+    let left = -g.reduce((t, i) => t + net[i], 0);
+    const rest = i => exact[i] - Math.floor(exact[i] / UNIT) * UNIT;
+    for (const i of [...g].sort((a, b) => rest(b) - rest(a))) if (left > 0){ net[i]++; left--; }
+  }
+  const pays = [];
+  for (const g of zeroGroups(net)){
+    const bal = net.slice();
+    for (;;){
+      const from = g.reduce((a, b) => bal[b] < bal[a] ? b : a), to = g.reduce((a, b) => bal[b] > bal[a] ? b : a);
+      const cents = Math.min(-bal[from], bal[to]);
+      if (cents <= 0) break;
+      bal[from] += cents; bal[to] -= cents; pays.push({from, to, cents});
+    }
+  }
+  pays.sort((a, b) => a.from - b.from || b.cents - a.cents);
+  return {paid, net, pays};
+}
+/*END*/
+const $ = id => document.getElementById(id), KEY = 'trip-who-owes-who';
+const fresh = () => ({names: ['', '', '', ''], cur: '$', costs: []});
+let state = fresh(), editing = -1, undoState = null, stored = true;
+try {
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if (s && Array.isArray(s.names) && s.names.length === N && Array.isArray(s.costs)) state = s;
+} catch (e) { stored = false; }
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(state)); stored = true; } catch (e) { stored = false; } }
+const name = i => state.names[i].trim() || 'Person ' + (i + 1);
+const money = c => (c < 0 ? '−' : '') + state.cur + (Math.abs(c) / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const listing = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+
+for (let i = 0; i < N; i++){
+  const n = el('input', 'in');
+  n.maxLength = 20; n.placeholder = 'Person ' + (i + 1); n.setAttribute('aria-label', 'Name of person ' + (i + 1));
+  n.autocomplete = 'off'; n.value = state.names[i];
+  n.oninput = () => { state.names[i] = n.value; render(); };
+  $('names').append(n);
+  for (const [box, type] of [['payer', 'radio'], ['split', 'checkbox']]){
+    const l = el('label', 'pick'), c = el('input');
+    c.type = type; c.name = box; c.value = i; c.checked = type === 'checkbox';
+    l.append(c, el('span')); $(box).append(l);
+  }
+}
+const boxes = id => [...$(id).querySelectorAll('input')];
+
+function render(){
+  persist();
+  for (const id of ['payer', 'split']) boxes(id).forEach((c, i) => c.nextSibling.textContent = name(i));
+  $('cur').value = state.cur;
+  const {paid, net, pays} = settle(state.costs), any = state.costs.length > 0;
+
+  $('title').textContent = !any ? 'Who owes who' : !pays.length ? 'All square' : pays.length === 1 ? '1 payment settles it' : pays.length + ' payments settle it';
+  $('hint').textContent = !any ? 'Add what each person paid. The payments show up here.' : !pays.length ? 'Nobody owes anything.' : '';
+  $('hint').hidden = !$('hint').textContent;
+  $('pays').replaceChildren(...pays.map(p => {
+    const li = el('li'), r = el('div', 'route'), t = el('span');
+    t.innerHTML = '<svg class="arrow" viewBox="0 0 18 18" aria-hidden="true" style="display:block"><path d="M1 9h14M9 2.5 15.5 9 9 15.5"/></svg><span class="vh"> pays </span>';
+    r.append(el('span', '', name(p.from)), t, el('span', '', name(p.to)));
+    li.append(r, el('span', 'amt', money(p.cents))); return li;
+  }));
+  $('copy').hidden = !pays.length; $('copy').textContent = 'Copy for the group chat'; $('copyText').hidden = true;
+
+  $('rows').replaceChildren(...state.costs.map((c, i) => {
+    const li = el('li', i === editing ? 'editing' : ''), b = el('button', 'edit'), w = el('span', 'what'), x = el('button', 'x');
+    const label = c.what || 'Cost';
+    w.append(el('b', '', label), el('small', '', name(c.by) + ' paid, ' + (c.split.length === N ? 'split by everyone' : 'for ' + listing(c.split.map(name)))));
+    b.type = x.type = 'button';
+    b.append(w, el('span', 'amt', money(c.cents)), el('span', 'vh', ' Edit')); b.onclick = () => edit(i);
+    x.innerHTML = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1 1 13"/></svg>';
+    x.setAttribute('aria-label', 'Remove ' + label);
+    x.onclick = () => { remember('Removed ' + label + '.'); state.costs.splice(i, 1); stopEdit(); $('undoBtn').focus(); };
+    li.append(b, x); return li;
+  }).reverse());
+  $('none').hidden = any; $('clear').hidden = !any;
+  $('undo').hidden = !undoState; if (undoState) $('undoMsg').textContent = undoState.msg;
+
+  $('totals').hidden = !any;
+  $('tbody').replaceChildren(...net.map((v, i) => {
+    const tr = el('tr'), th = el('th', '', name(i)); th.scope = 'row';
+    tr.append(th, el('td', '', money(paid[i])), el('td', '', money(paid[i] - v)), el('td', '', (v > 0 ? '+' : '') + money(v))); return tr;
+  }));
+  $('foot').textContent = stored ? 'Saved in this browser only.' : 'This browser isn’t saving the list. Copy the result before you close the page.';
+}
+function remember(msg){ undoState = {msg, costs: state.costs.slice()}; }
+function fail(msg, field){ $('err').textContent = msg; $('err').hidden = !msg; $('amount').setAttribute('aria-invalid', field === 'amount'); if (field === 'amount') $('amount').focus(); }
+function stopEdit(){
+  const was = editing >= 0; editing = -1;
+  if (was){ $('amount').value = $('what').value = ''; boxes('split').forEach(c => c.checked = true); }
+  $('ha').textContent = 'Add a cost'; $('save').textContent = 'Add cost'; $('cancel').hidden = true; fail(''); render();
+}
+function edit(i){
+  const c = state.costs[i]; editing = i;
+  boxes('payer')[c.by].checked = true; boxes('split').forEach((b, k) => b.checked = c.split.includes(k));
+  $('amount').value = (c.cents / 100).toFixed(2); $('what').value = c.what;
+  $('ha').textContent = 'Change this cost'; $('save').textContent = 'Save change'; $('cancel').hidden = false; fail(''); render();
+  $('ha').scrollIntoView({block: 'start'}); $('amount').focus({preventScroll: true});
+}
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const by = boxes('payer').findIndex(c => c.checked), cents = parseAmount($('amount').value);
+  const split = boxes('split').flatMap((c, i) => c.checked ? [i] : []);
+  if (by < 0) return fail('Pick who paid.');
+  if (!cents) return fail('Type an amount, like 42.50.', 'amount');
+  if (!split.length) return fail('Pick at least one person to split it between.');
+  const cost = {by, cents, what: $('what').value.trim(), split};
+  if (editing >= 0) state.costs[editing] = cost; else state.costs.push(cost);
+  undoState = null; editing = -1;
+  $('amount').value = $('what').value = ''; boxes('split').forEach(c => c.checked = true);
+  stopEdit();
+  if (matchMedia('(pointer:fine)').matches) $('amount').focus(); else document.activeElement.blur();
+};
+$('cancel').onclick = stopEdit;
+$('cur').onchange = () => { state.cur = $('cur').value; render(); };
+$('clear').onclick = () => { remember('Cleared all costs.'); state.costs = []; stopEdit(); $('undoBtn').focus(); };
+$('undoBtn').onclick = () => { state.costs = undoState.costs; undoState = null; stopEdit(); };
+$('copy').onclick = async () => {
+  const text = settle(state.costs).pays.map(p => name(p.from) + ' pays ' + name(p.to) + ' ' + money(p.cents)).join('\n');
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+  const t = $('copyText'); t.value = text;
+  if (!ok){ t.hidden = false; t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch (e) {} if (ok) t.hidden = true; }
+  $('copy').textContent = ok ? 'Copied' : 'Select the text below to copy';
+};
+render();
+</script>
+</body>
+</html>

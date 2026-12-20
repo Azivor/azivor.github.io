@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bedroom floor plan, 10 × 12 ft</title>
+<style>
+:root{color-scheme:light dark;
+ --page:#dde5e2;--floor:#fbfdfc;--grid:#e1e9e6;--wall:#26322f;--ink:#1c2624;--soft:#4c5b57;--field:#fbfdfc;--line:#8b9a95;--bad:#bd2418;--sel:#1c2624;--pill:#1c2624;--pillink:#fff}
+@media(prefers-color-scheme:dark){:root{
+ --page:#18201e;--floor:#27312e;--grid:#33403c;--wall:#c9d5d0;--ink:#edf3f0;--soft:#a9b8b3;--field:#27312e;--line:#6d7d78;--bad:#ff7a6b;--sel:#fff;--pill:#edf3f0;--pillink:#18201e}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--page);color:var(--ink);font:500 16px/1.3 "Avenir Next","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+main{height:100%;min-height:440px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"head" "plan" "panel";
+ padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:6px}
+header{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+#status{font-size:17px;line-height:1.2;font-weight:700;text-wrap:balance}
+#status.bad{color:var(--bad)}
+#plan{grid-area:plan;min-height:0;position:relative;overflow:hidden}
+#plan svg,#plan svg *{touch-action:none}
+#plan svg{position:absolute;inset:0;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input,select{font:inherit;color:inherit}
+button,select,.f{height:44px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+button{padding:0 14px;cursor:pointer;font-weight:600;white-space:nowrap;touch-action:manipulation}
+#reset{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:0 4px;font-size:15px;color:var(--soft)}
+:focus-visible{outline:3px solid #2d7fd3;outline-offset:2px}
+#panel{grid-area:panel;display:grid;gap:8px;width:100%;max-width:460px;margin:auto}
+.row{display:flex;gap:8px;align-items:center}
+#name{font-size:18px;font-weight:700;flex:1}
+select{padding:0 6px;min-width:0}
+.f{flex:1;display:flex;align-items:center;padding:0 10px;gap:6px;min-width:0}
+.f span{font-size:14px;color:var(--soft)}
+.f input{width:100%;min-width:0;border:0;background:none;outline:0;text-align:right;font-weight:600;appearance:textfield;-moz-appearance:textfield;height:100%}
+.f input::-webkit-inner-spin-button{display:none}
+.f:focus-within{outline:3px solid #2d7fd3;outline-offset:1px}
+#list{display:none}
+#list button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-color:transparent;background:none;padding:0 10px}
+#list button[aria-pressed=true]{background:var(--field);border-color:var(--line)}
+#list i{width:16px;height:16px;border-radius:3px;flex:none}
+#list b{flex:1;font-weight:600}
+#list span{color:var(--soft);font-size:15px}
+#list .bad span{color:var(--bad)}
+[hidden]{display:none!important}
+@media(min-width:600px) and (min-aspect-ratio:1/1){
+ main{grid-template:auto auto auto 1fr/minmax(0,1fr) 290px;grid-template-areas:"plan head" "plan list" "plan panel" "plan .";column-gap:20px;row-gap:14px;padding:14px 20px 14px 10px;max-width:1120px;margin:auto}
+ header{min-height:72px}#status{font-size:20px}
+ #list{display:grid;gap:2px;grid-area:list}
+ #panel{border-top:1px solid var(--line);padding-top:14px;margin:0}
+ #panel .row{flex-wrap:wrap}
+}
+/* drawing */
+.floor{fill:var(--floor)}.grid{stroke:var(--grid);stroke-width:1}
+.wall{fill:none;stroke:var(--wall);stroke-width:6}
+.dim{fill:var(--soft);font-size:13px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.piece{cursor:grab;touch-action:none;outline:none}
+.piece:active{cursor:grabbing}
+.body{stroke:#1c2624;stroke-opacity:.55;stroke-width:1.25;vector-effect:non-scaling-stroke}
+.det{fill:none;stroke:#1c2624;stroke-opacity:.42;stroke-width:1.25;vector-effect:non-scaling-stroke}
+.pil{fill:#fff;fill-opacity:.6}
+.piece.sel .body{stroke:var(--sel);stroke-opacity:1;stroke-width:3}
+.piece.bad .body{stroke:var(--bad);stroke-opacity:1;stroke-width:3}
+.piece:focus-visible .body{stroke:#2d7fd3;stroke-opacity:1;stroke-width:5}
+.turn{transition:transform .2s ease-out}
+@media(prefers-reduced-motion:reduce){.turn{transition:none}}
+.name{fill:#1c2624;font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+#over{pointer-events:none}
+.clash{fill:url(#hatch);stroke:#bd2418;stroke-width:1.5}
+.gl{stroke:var(--pill);stroke-width:1.25;stroke-dasharray:3 3}
+.pill{fill:var(--pill)}
+.gt{fill:var(--pillink);font-size:12px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+</style>
+</head>
+<body>
+<main>
+ <header><p id="status" role="status"></p><button id="reset">Start over</button></header>
+ <div id="plan"><svg role="group" aria-label="Floor plan, 10 by 12 feet. Arrow keys move a piece, R turns it."></svg></div>
+ <div id="list"></div>
+ <div id="panel">
+  <div class="row"><span id="name"></span>
+   <select id="preset" aria-label="Mattress size"><option value="38,75">Twin</option><option value="54,75">Full</option><option value="60,80">Queen</option><option value="76,80">King</option><option value="">Custom</option></select>
+   <button id="turn">Turn</button></div>
+  <div class="row">
+   <label class="f"><span id="lw">Width</span><input id="w" type="number" inputmode="decimal" min="6" max="144"><span>in</span></label>
+   <label class="f"><span id="ld">Depth</span><input id="d" type="number" inputmode="decimal" min="6" max="144"><span>in</span></label></div>
+ </div>
+</main>
+<script>
+(()=>{
+const W=120,H=144,KEY='bedroom-plan-1',$=q=>document.getElementById(q),svg=document.querySelector('svg');
+const start=()=>[ // inches; x,y = centre; r = quarter turns
+ {id:'Bed',c:'#a4c2ea',w:60,d:80,x:30,y:40,r:0},
+ {id:'Desk',c:'#ecc676',w:48,d:24,x:96,y:120,r:0},
+ {id:'Dresser',c:'#dcaac2',w:48,d:18,x:24,y:135,r:2},
+ {id:'Bookshelf',c:'#a3d0a9',w:30,d:12,x:114,y:15,r:1}];
+let P=start(),sel=0,undo=null,s=2,ox=0,oy=0;
+try{const v=JSON.parse(localStorage.getItem(KEY));
+ if(Array.isArray(v)&&v.length===4&&v.every(p=>['w','d','x','y','r'].every(k=>Number.isFinite(p[k]))))P=P.map((p,i)=>({...p,w:v[i].w,d:v[i].d,x:v[i].x,y:v[i].y,r:v[i].r}))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const el=(n,a,par)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);par&&par.append(e);return e};
+const size=p=>p.r%2?[p.d,p.w]:[p.w,p.d];
+const box=p=>{const[a,b]=size(p);return{l:p.x-a/2,r:p.x+a/2,t:p.y-b/2,b:p.y+b/2}};
+const clamp=p=>{const[a,b]=size(p);p.x=a>W?W/2:Math.min(W-a/2,Math.max(a/2,p.x));p.y=b>H?H/2:Math.min(H-b/2,Math.max(b/2,p.y))};
+const ft=n=>{n=Math.max(0,Math.round(n));const f=Math.floor(n/12),i=n%12;return f?(i?f+'′ '+i+'″':f+'′'):i+'″'};
+
+const defs=el('defs',{},svg),hp=el('pattern',{id:'hatch',width:7,height:7,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},defs);
+el('rect',{width:7,height:7,fill:'#bd2418','fill-opacity':.25},hp);el('rect',{width:2.5,height:7,fill:'#bd2418'},hp);
+const bg=el('g',{},svg),pcs=el('g',{},svg),over=el('g',{id:'over'},svg);
+
+P.forEach((p,i)=>{
+ const g=el('g',{class:'piece',tabindex:0,role:'button'},pcs);
+ p.g=g;p.art=el('g',{},g);p.t=el('text',{class:'name'},g);p.t.textContent=p.id;
+ let off=null;
+ g.addEventListener('pointerdown',e=>{if(e.button)return;pick(i);g.setPointerCapture(e.pointerId);const m=pt(e);off={x:m.x-p.x,y:m.y-p.y,id:e.pointerId,sx:e.clientX,sy:e.clientY,on:false}});
+ g.addEventListener('pointermove',e=>{if(!off||e.pointerId!==off.id)return;
+  if(!off.on&&Math.hypot(e.clientX-off.sx,e.clientY-off.sy)<4)return;off.on=true;
+  const m=pt(e);p.x=m.x-off.x;p.y=m.y-off.y;snap(p);clamp(p);undo=null;draw()});
+ const end=e=>{if(off&&e.pointerId===off.id){off=null;save()}};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ g.addEventListener('focus',()=>{if(sel!==i)pick(i,false)});
+ g.addEventListener('keydown',e=>{const k=e.shiftKey?6:1,m={ArrowLeft:[-k,0],ArrowRight:[k,0],ArrowUp:[0,-k],ArrowDown:[0,k]}[e.key];
+  if(m){p.x+=m[0];p.y+=m[1];clamp(p)}else if(e.key.toLowerCase()==='r'&&!e.metaKey&&!e.ctrlKey){turn();e.preventDefault();return}else return;
+  e.preventDefault();undo=null;draw();save()});
+ const b=document.createElement('button');b.innerHTML='<i style="background:'+p.c+'"></i><b>'+p.id+'</b><span></span>';b.onclick=()=>pick(i);$('list').append(b);p.b=b;
+});
+const pt=e=>{const r=svg.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/s,y:(e.clientY-r.top-oy)/s}};
+function snap(p){
+ const[a,b]=size(p),near=(v,h,c)=>{let best=Math.round(v-h)+h,dm=3.01;for(const e of c)for(const t of[e+h,e-h]){const q=Math.abs(t-v);if(q<dm){dm=q;best=t}}return best};
+ const q=box(p),xs=[0,W],ys=[0,H];
+ for(const o of P)if(o!==p){const k=box(o);
+  if(q.t<k.b+6&&q.b>k.t-6)xs.push(k.l,k.r);
+  if(q.l<k.r+6&&q.r>k.l-6)ys.push(k.t,k.b)}
+ p.x=near(p.x,a/2,xs);p.y=near(p.y,b/2,ys)}
+function art(p){
+ const{w,d}=p,g=p.art;g.replaceChildren();
+ el('rect',{class:'body',x:-w/2,y:-d/2,width:w,height:d,rx:1.5,fill:p.c},g);
+ const ln=(a,b,c,e)=>el('line',{class:'det',x1:a,y1:b,x2:c,y2:e},g);
+ if(p.id==='Bed'){const n=w>=50?2:1,pw=(w-4-(n-1)*3)/n,ph=Math.min(16,d*.2);
+  for(let i=0;i<n;i++)el('rect',{class:'det pil',x:-w/2+2+i*(pw+3),y:-d/2+3,width:Math.max(1,pw),height:ph,rx:3},g);
+  ln(-w/2,-d/2+ph+8,w/2,-d/2+ph+8)}
+ if(p.id==='Desk')ln(-w/2,-d/2+3,w/2,-d/2+3);
+ if(p.id==='Dresser'){ln(-w/2,d/2-2.5,w/2,d/2-2.5);ln(0,d/2-2.5,0,d/2)}
+ if(p.id==='Bookshelf')ln(-w/2,-d/2+1.5,w/2,-d/2+1.5);
+ p.k=w+','+d}
+function layout(){
+ const r=$('plan').getBoundingClientRect();svg.setAttribute('width',r.width);svg.setAttribute('height',r.height);
+ const mx=24,my=22;s=Math.max(.5,Math.min((r.width-mx-8)/W,(r.height-my-8)/H));
+ const spare=r.width-W*s;ox=Math.max(mx,spare/2);if(ox+W*s+4>r.width)ox=r.width-W*s-4;
+ oy=my+Math.max(0,(r.height-my-5-H*s)/2);
+ bg.replaceChildren();
+ el('rect',{class:'floor',x:ox,y:oy,width:W*s,height:H*s},bg);
+ for(let i=12;i<W;i+=12)el('line',{class:'grid',x1:ox+i*s,x2:ox+i*s,y1:oy,y2:oy+H*s},bg);
+ for(let i=12;i<H;i+=12)el('line',{class:'grid',y1:oy+i*s,y2:oy+i*s,x1:ox,x2:ox+W*s},bg);
+ el('rect',{class:'wall',x:ox-3,y:oy-3,width:W*s+6,height:H*s+6},bg);
+ el('text',{class:'dim',x:ox+W*s/2,y:oy-14},bg).textContent='10 ft';
+ const y=oy+H*s/2,x=ox-15;el('text',{class:'dim',x,y,transform:`rotate(-90 ${x} ${y})`},bg).textContent='12 ft';
+ draw()}
+function draw(){
+ over.replaceChildren();const bad=new Set,msg=[];
+ P.forEach(p=>{const[a,b]=size(p);if(a>W||b>H){bad.add(p);msg.push(p.id+' is too long this way')}});
+ for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=box(P[i]),b=box(P[j]),l=Math.max(a.l,b.l),r=Math.min(a.r,b.r),t=Math.max(a.t,b.t),u=Math.min(a.b,b.b);
+  if(r-l>.05&&u-t>.05){bad.add(P[i]);bad.add(P[j]);
+   msg.push(`${P[i].id} and ${P[j].id.toLowerCase()} overlap by ${Math.max(1,Math.ceil(Math.min(a.r-b.l,b.r-a.l,a.b-b.t,b.b-a.t)-.05))} in`);
+   el('rect',{class:'clash',x:ox+l*s,y:oy+t*s,width:(r-l)*s,height:(u-t)*s},over)}}
+ const st=msg.length?msg[0]+(msg.length>1?` (+${msg.length-1} more)`:''):'Everything fits';
+ if($('status').textContent!==st)$('status').textContent=st;
+ $('status').className=msg.length?'bad':'';
+ P.forEach((p,i)=>{
+  if(p.k!==p.w+','+p.d)art(p);
+  const X=ox+p.x*s,Y=oy+p.y*s,[a,b]=size(p);
+  p.art.style.transform=`translate(${X}px,${Y}px) rotate(${p.r*90}deg) scale(${s})`;
+  const tw=p.id.length*7.6+6,v=a*s<tw&&b*s>a*s;
+  p.t.setAttribute('transform',`translate(${X} ${Y})`+(v?' rotate(-90)':''));
+  p.g.setAttribute('class','piece'+(i===sel?' sel':'')+(bad.has(p)?' bad':''));
+  p.g.setAttribute('aria-label',`${p.id}, ${p.w} by ${p.d} inches, ${ft(box(p).l)} from left wall, ${ft(box(p).t)} from top wall`);
+  p.g.setAttribute('aria-pressed',i===sel);
+  p.b.setAttribute('aria-pressed',i===sel);p.b.className=bad.has(p)?'bad':'';p.b.lastChild.textContent=`${p.w} × ${p.d} in`});
+ if(!bad.has(P[sel]))gaps(P[sel]);
+ const p=P[sel],bed=p.id==='Bed';
+ $('name').textContent=p.id;$('ld').textContent=bed?'Length':'Depth';
+ $('w').ariaLabel=p.id+' width in inches';
+ for(const k of['w','d'])if(document.activeElement!==$(k))$(k).value=p[k];
+ $('preset').hidden=!bed;if(bed){const k=p.w+','+p.d;$('preset').value=[...$('preset').options].some(o=>o.value===k)?k:''}
+ $('reset').textContent=undo?'Undo':'Start over'}
+function gaps(p){ // clear distance from the chosen piece to the first thing on each side
+ const q=box(p);let L=0,R=W,T=0,B=H,ly=p.y,ry=p.y,tx=p.x,bx=p.x;
+ for(const o of P)if(o!==p){const k=box(o),my=(Math.max(q.t,k.t)+Math.min(q.b,k.b))/2,mx=(Math.max(q.l,k.l)+Math.min(q.r,k.r))/2;
+  if(k.t<q.b-.05&&k.b>q.t+.05){if(k.r<=q.l+.05&&k.r>L){L=k.r;ly=my}if(k.l>=q.r-.05&&k.l<R){R=k.l;ry=my}}
+  if(k.l<q.r-.05&&k.r>q.l+.05){if(k.b<=q.t+.05&&k.b>T){T=k.b;tx=mx}if(k.t>=q.b-.05&&k.t<B){B=k.t;bx=mx}}}
+ const g=(x1,y1,x2,y2)=>{const n=Math.abs(x2-x1)+Math.abs(y2-y1);if(n<1)return;
+  const a=ox+x1*s,b=oy+y1*s,c=ox+x2*s,d=oy+y2*s,t=ft(n),w=t.length*6.6+10;
+  el('line',{class:'gl',x1:a,y1:b,x2:c,y2:d},over);
+  const X=Math.min(ox+W*s-w/2,Math.max(ox+w/2,(a+c)/2)),Y=Math.min(oy+H*s-9,Math.max(oy+9,(b+d)/2));
+  el('rect',{class:'pill',x:X-w/2,y:Y-9,width:w,height:18,rx:4},over);el('text',{class:'gt',x:X,y:Y+.5},over).textContent=t};
+ g(L,ly,q.l,ly);g(q.r,ry,R,ry);g(tx,T,tx,q.t);g(bx,q.b,bx,B)}
+function pick(i,lift=true){if(document.activeElement&&document.activeElement.tagName==='INPUT')document.activeElement.blur();
+ sel=i;
+ // Tabbing does not lift, since reordering would break the tab sequence. Lift by moving the others beneath, so the touched element is never detached mid-gesture.
+ const g=P[i].g;if(lift)[...pcs.children].forEach(c=>{if(c!==g&&(g.compareDocumentPosition(c)&4))pcs.insertBefore(c,g)});
+ draw()}
+function turn(){const p=P[sel];p.r++;clamp(p);undo=null;p.art.classList.add('turn');draw();setTimeout(()=>p.art.classList.remove('turn'),230);save()}
+$('turn').onclick=turn;
+function resize(p,w,d){ // keep a piece against the wall it is touching
+ const q=box(p),l=q.l<.1,r=q.r>W-.1,t=q.t<.1,b=q.b>H-.1;p.w=w;p.d=d;const[a,c]=size(p);
+ if(l)p.x=a/2;else if(r)p.x=W-a/2;if(t)p.y=c/2;else if(b)p.y=H-c/2;clamp(p);undo=null;draw();save()}
+for(const k of['w','d']){const f=$(k);
+ f.oninput=()=>{const v=+f.value;if(v>=6&&v<=144){const p=P[sel];resize(p,k==='w'?v:p.w,k==='d'?v:p.d)}};
+ f.onblur=()=>{f.value=P[sel][k]};f.onfocus=()=>f.select();f.onkeydown=e=>{if(e.key==='Enter')f.blur()}}
+$('preset').onchange=e=>{if(e.target.value)resize(P[sel],...e.target.value.split(',').map(Number));else{$('w').focus()}};
+$('reset').onclick=()=>{const keys=['w','d','x','y','r'],now=P.map(p=>keys.map(k=>p[k])),to=undo||start().map(p=>keys.map(k=>p[k]));
+ P.forEach((p,i)=>keys.forEach((k,j)=>p[k]=to[i][j]));undo=undo?null:now;draw();save()};
+new ResizeObserver(layout).observe($('plan'));layout();
+})();
+</script>
+</body>
+</html>

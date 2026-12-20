@@ -1,45 +1,14 @@
-:root {
-  --color-ink: #203550;
-  --color-on-sky: #0c2233;
-  --color-muted: #52667e;
-  --color-sky: #2f92dc;
-  --color-cyan: #3198ca;
-  --color-white: #ffffff;
-  --color-accent: #1e82e0;
-  --color-accent-deep: #1c38ea;
-  --color-border: rgba(255,255,255,.78);
-  --font-body: "Geist", Arial, sans-serif;
-  --font-display: var(--font-body);
-  --font-hero: "EB Garamond", Georgia, serif;
-  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem;
-  --space-4: 1rem; --space-6: 1.5rem; --space-8: 2rem;
-  --space-12: 3rem; --space-16: 4rem;
-  --radius-control: 11px; --radius-card: 15px; --radius-panel: 20px;
-  --radius-overlay: 12px;
-  --radius-compact: 6px;
-  --surface-silver: radial-gradient(92.09% 126.39% at 50% 100%,#dde2ee 58.91%,#bbc5dd 100%);
-  --surface-feature-shadow: 0 12px 32px #20355014,inset 0 1px 1px #ffffffb3;
-  --content-width: 72rem;
-  --blur-glass: 8px;
-  --glass-dark-fill: rgba(33,35,42,.60);
-  --glass-dark-border: rgba(255,255,255,.28);
-  --glass-dark-highlight: rgba(255,255,255,.42);
-  --glass-dark-shadow: inset 0 1px 1px #ffffff38, inset 0 -1px 1px #00000024, 0 12px 32px #10283f26;
-  --glass-light-fill: linear-gradient(135deg,#ffffff2e,#ffffff0f);
-  --glass-light-border: #ffffff40;
-  --glass-light-highlight: #ffffff73;
-  --glass-light-shadow: inset 0 1px 1px #ffffff52,0 6px 18px #10283f14;
-  --surface-solid: #ffffff;
-  --surface-solid-border: #e3e8ef;
-  --surface-solid-shadow: 0 2px 8px #142d4608;
-  --duration-fast: 200ms;
-  --focus-ring: 3px solid #112f53;
-  /* Compatibility aliases used by the original homepage layout. */
-  --ink: var(--color-ink); --muted: var(--color-muted);
-  --line: var(--color-border); --serif: var(--font-hero); --sans: var(--font-body);
+@font-face{font-family:"Azivor Mono";src:url('/fonts/dejavu-sans-mono.woff2') format('woff2');font-display:swap}
+:root{
+  color-scheme:dark;
+  --bg:#09090a;--panel:#121213;--raise:#212123;--line:#2b2b2d;--line-strong:#454547;
+  --ink:#ededee;--dim:#a4a4ab;--accent:#ff5b3a;
+  --font-body:Arial,"Helvetica Neue","Liberation Sans",system-ui,sans-serif;
+  --font-mono:Menlo,"Azivor Mono",ui-monospace,monospace;
+  --text-tech:.75rem;--text-body:1rem;--text-lead:1.0625rem;
+  --text-h3:1.0625rem;--text-h2:clamp(1.5rem,2.3vw,2.125rem);--text-title:clamp(2rem,3.9vw,3.75rem);
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;--space-6:1.5rem;--space-8:2rem;--space-12:3rem;--space-16:4rem;
+  --section:clamp(4.5rem,9vw,8.5rem);--gutter:clamp(1.25rem,2.4vw,2.25rem);--content:91.25rem;
+  --radius:8px;--radius-image:4px;--header:64px;
+  --focus-ring:2px solid var(--accent);
 }
-
-/* Informational surface roles: white reading, cyan process, silver support. */
-:root{--information-ground:#f4f8fc;--information-white:#fff;--information-blue:#e2f0f8;--information-silver:#e9edf6;--information-border:#c5d7e5;--information-radius:20px}
-
-:root{--footer-background:#b8cbd6 url('/footer-fade.svg') center/100% 100% no-repeat;--footer-ink:#41464b;--footer-brand-ink:var(--footer-ink)}
